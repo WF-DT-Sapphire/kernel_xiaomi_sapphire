@@ -36,8 +36,14 @@ static inline void ksu_set_manager_appid(uid_t appid)
 static inline void ksu_invalidate_manager_uid()
 {
 }
+
+static inline u32 ksu_get_manager_uapi_version(void)
+{
+    return 0;
+}
 #else
 extern uid_t ksu_manager_appid; // DO NOT DIRECT USE
+u32 ksu_get_manager_uapi_version(void);
 
 static inline bool ksu_is_manager_appid_valid()
 {
