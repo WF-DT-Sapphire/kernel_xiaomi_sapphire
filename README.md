@@ -1,9 +1,9 @@
 # Kernel source for Redmi Note 13 4G (sapphire) - msm-5.15 with full CLO history
 
-Kernel **GKI 5.15 / Android 13** para o Xiaomi **Redmi Note 13 4G** (`sapphire`, SM6225 / bengal), com o histórico completo do `msm-5.15`.
-Fork de [`The-Angel-Place-Sapphire/kernel_xiaomi_sapphire`](https://github.com/The-Angel-Place-Sapphire/kernel_xiaomi_sapphire).
+GKI 5.15 / Android 13 kernel for the Xiaomi Redmi Note 13 4G (`sapphire`, SM6225 / bengal), with the full `msm-5.15` history.
+Fork of [`The-Angel-Place-Sapphire/kernel_xiaomi_sapphire`](https://github.com/The-Angel-Place-Sapphire/kernel_xiaomi_sapphire).
 
-> **Branch recomendada: [`Kernel-OSS`](../../tree/Kernel-OSS)** — kernel limpo, **sem root** (sem KernelSU / SuSFS / Baseband-guard).
+> Recommended branch: [`Kernel-OSS`](../../tree/Kernel-OSS) - clean kernel, no root (no KernelSU, SuSFS or Baseband-guard).
 
 ![device](https://img.shields.io/badge/device-sapphire-6E56CF?style=flat-square)
 ![kernel](https://img.shields.io/badge/kernel-msm--5.15-00897B?style=flat-square)
@@ -11,77 +11,77 @@ Fork de [`The-Angel-Place-Sapphire/kernel_xiaomi_sapphire`](https://github.com/T
 ![root](https://img.shields.io/badge/root-no-red?style=flat-square)
 
 <details>
-<summary><b>🔀 Qual branch usar?</b> (clique para expandir)</summary>
+<summary><b>Which branch to use?</b> (click to expand)</summary>
 
-| Branch | Root | O que é |
+| Branch | Root | What it is |
 |---|---|---|
-| `Kernel-OSS` | ❌ | Cópia exata da `lineage-23.2` do [`saroj-nokia/kernel_xiaomi_sapphire`](https://github.com/saroj-nokia/kernel_xiaomi_sapphire) (commit `73712cd2`). **Sem KernelSU/SuSFS/Baseband-guard.** |
-| `lineage-23.2` (padrão) | ✅ | Kernel com `KernelSU-Next`, `SuSFS`, `Baseband-guard` e ajustes de scheduler/Droidspaces. |
-| `lineage-23.2-caf` | ❌ | Base CAF compartilhada com o upstream. |
+| `Kernel-OSS` | No | Exact copy of `lineage-23.2` from [`saroj-nokia/kernel_xiaomi_sapphire`](https://github.com/saroj-nokia/kernel_xiaomi_sapphire) (commit `73712cd2`). No KernelSU, SuSFS or Baseband-guard. |
+| `lineage-23.2` (default) | Yes | Kernel with `KernelSU-Next`, `SuSFS`, `Baseband-guard` and scheduler/Droidspaces tweaks. |
+| `lineage-23.2-caf` | No | CAF base shared with the upstream repository. |
 
-> A branch `Kernel-OSS` é idêntica à branch limpa do saroj (`compare`: 0 commits e 0 arquivos de diferença). A árvore da `lineage-23.2`, por outro lado, tem **823 entradas** relacionadas a root.
+> `Kernel-OSS` is identical to the clean branch from saroj (compare: 0 commits and 0 files of difference). The `lineage-23.2` tree, in contrast, has **823 root-related entries**.
 
 </details>
 
 <details>
-<summary><b>📌 Importante: o build ainda usa outra branch</b></summary>
+<summary><b>Important: the build still uses another branch</b></summary>
 
-O manifest `WF-DT-Sapphire/local_manifests_sapphire@sapphire16` aponta hoje para:
+The manifest `WF-DT-Sapphire/local_manifests_sapphire@sapphire16` currently points to:
 
 ```xml
 <project path="kernel/xiaomi/sapphire" name="kernel_xiaomi_sapphire"
          remote="WF-DT-Sapphire" revision="lineage-23.2" />
 ```
 
-Para compilar com o kernel sem root, troque a `revision` para `Kernel-OSS` (também vale para `kernel_xiaomi_sapphire-devicetrees` e `kernel_xiaomi_sapphire-modules`, se esses acompanharem a mesma branch). **Nada foi alterado no manifest** — o build atual continua usando `lineage-23.2`.
+To build with the rootless kernel, change the `revision` to `Kernel-OSS` (the same applies to `kernel_xiaomi_sapphire-devicetrees` and `kernel_xiaomi_sapphire-modules` if they follow the same branch). **Nothing was changed in the manifest** - the current build still uses `lineage-23.2`.
 
 </details>
 
 <details>
-<summary><b>🔧 Build</b></summary>
+<summary><b>Build</b></summary>
 
-| Item | Valor |
+| Item | Value |
 |---|---|
-| Fonte | `kernel/xiaomi/sapphire` |
+| Source | `kernel/xiaomi/sapphire` |
 | Defconfig | `vendor/sapphire_defconfig` (`arch/arm64/configs/vendor/sapphire_defconfig`) |
-| Arquitetura | `arm64` |
-| Versão | `5.15` (GKI, `LOCALVERSION="-android13-8"`) |
+| Architecture | `arm64` |
+| Version | `5.15` (GKI, `LOCALVERSION="-android13-8"`) |
 | Toolchain | Clang `r547379` |
-| Módulos externos | `kernel/xiaomi/sapphire-modules` (`securemsm-kernel`, `graphics-kernel`, `camera-kernel`, `audio-kernel`, `bt-kernel`) |
-| Integração | `TARGET_KERNEL_SOURCE` + `INLINE_KERNEL_BUILDING := true` no `BoardConfig.mk` da DT |
+| External modules | `kernel/xiaomi/sapphire-modules` (`securemsm-kernel`, `graphics-kernel`, `camera-kernel`, `audio-kernel`, `bt-kernel`) |
+| Integration | `TARGET_KERNEL_SOURCE` and `INLINE_KERNEL_BUILDING := true` in the device tree `BoardConfig.mk` |
 
-Não há script de build próprio: a compilação é feita pelo build do LineageOS junto com a ROM (`m` / `brunch sapphire`).
+There is no standalone build script: the kernel is built by the LineageOS build together with the ROM (`m` / `brunch sapphire`).
 
 </details>
 
 <details>
-<summary><b>🧹 O que muda em relação à lineage-23.2</b></summary>
+<summary><b>What changes compared with lineage-23.2</b></summary>
 
-A `Kernel-OSS` **não contém** os diretórios/elementos abaixo, presentes na `lineage-23.2`:
+`Kernel-OSS` does **not** contain the following, which are present in `lineage-23.2`:
 
 - `KernelSU-Next/`
 - `SuSFS`
 - `Baseband-guard`
-- os commits `3e59a76` (adiciona KernelSU-Next/SuSFS/Baseband-guard) e `6aa7786` (suporte UAPI 5/6)
+- commits `3e59a76` (adds KernelSU-Next, SuSFS and Baseband-guard) and `6aa7786` (UAPI 5/6 manager support)
 
-Ela também não traz os demais commits próprios do fork WF (SSG scheduler, Droidspaces, memory/suspend tweaks etc.). Se você quiser **só remover o root e manter o resto**, o caminho é reverter esses dois commits sobre a `lineage-23.2`, não copiar a branch do saroj.
+It also does not include the other commits specific to the WF fork (SSG scheduler, Droidspaces, memory/suspend tweaks, etc.). If you only want to drop root and keep everything else, revert those two commits on top of `lineage-23.2` instead of copying saroj's branch.
 
 </details>
 
 <details>
-<summary><b>📥 Como usar localmente</b></summary>
+<summary><b>Local usage</b></summary>
 
 ```bash
 git clone https://github.com/WF-DT-Sapphire/kernel_xiaomi_sapphire.git kernel/xiaomi/sapphire
 git -C kernel/xiaomi/sapphire checkout Kernel-OSS
 ```
 
-Ou, no manifest da ROM, troque apenas a `revision` do projeto do kernel para `Kernel-OSS` e sincronize de novo.
+Or, in the ROM manifest, change only the kernel project `revision` to `Kernel-OSS` and sync again.
 
 </details>
 
 <details>
-<summary><b>📄 Documentação original da AOSP (regras de patch)</b></summary>
+<summary><b>Original AOSP documentation (patch rules)</b></summary>
 
 # How do I submit patches to Android Common Kernels
 
