@@ -1,3 +1,88 @@
+# Kernel source for Redmi Note 13 4G (sapphire) - msm-5.15 with full CLO history
+
+Kernel **GKI 5.15 / Android 13** para o Xiaomi **Redmi Note 13 4G** (`sapphire`, SM6225 / bengal), com o histórico completo do `msm-5.15`.
+Fork de [`The-Angel-Place-Sapphire/kernel_xiaomi_sapphire`](https://github.com/The-Angel-Place-Sapphire/kernel_xiaomi_sapphire).
+
+> **Branch recomendada: [`Kernel-OSS`](../../tree/Kernel-OSS)** — kernel limpo, **sem root** (sem KernelSU / SuSFS / Baseband-guard).
+
+![device](https://img.shields.io/badge/device-sapphire-6E56CF?style=flat-square)
+![kernel](https://img.shields.io/badge/kernel-msm--5.15-00897B?style=flat-square)
+![gki](https://img.shields.io/badge/GKI-5.15-orange?style=flat-square)
+![root](https://img.shields.io/badge/root-no-red?style=flat-square)
+
+<details>
+<summary><b>🔀 Qual branch usar?</b> (clique para expandir)</summary>
+
+| Branch | Root | O que é |
+|---|---|---|
+| `Kernel-OSS` | ❌ | Cópia exata da `lineage-23.2` do [`saroj-nokia/kernel_xiaomi_sapphire`](https://github.com/saroj-nokia/kernel_xiaomi_sapphire) (commit `73712cd2`). **Sem KernelSU/SuSFS/Baseband-guard.** |
+| `lineage-23.2` (padrão) | ✅ | Kernel com `KernelSU-Next`, `SuSFS`, `Baseband-guard` e ajustes de scheduler/Droidspaces. |
+| `lineage-23.2-caf` | ❌ | Base CAF compartilhada com o upstream. |
+
+> A branch `Kernel-OSS` é idêntica à branch limpa do saroj (`compare`: 0 commits e 0 arquivos de diferença). A árvore da `lineage-23.2`, por outro lado, tem **823 entradas** relacionadas a root.
+
+</details>
+
+<details>
+<summary><b>📌 Importante: o build ainda usa outra branch</b></summary>
+
+O manifest `WF-DT-Sapphire/local_manifests_sapphire@sapphire16` aponta hoje para:
+
+```xml
+<project path="kernel/xiaomi/sapphire" name="kernel_xiaomi_sapphire"
+         remote="WF-DT-Sapphire" revision="lineage-23.2" />
+```
+
+Para compilar com o kernel sem root, troque a `revision` para `Kernel-OSS` (também vale para `kernel_xiaomi_sapphire-devicetrees` e `kernel_xiaomi_sapphire-modules`, se esses acompanharem a mesma branch). **Nada foi alterado no manifest** — o build atual continua usando `lineage-23.2`.
+
+</details>
+
+<details>
+<summary><b>🔧 Build</b></summary>
+
+| Item | Valor |
+|---|---|
+| Fonte | `kernel/xiaomi/sapphire` |
+| Defconfig | `vendor/sapphire_defconfig` (`arch/arm64/configs/vendor/sapphire_defconfig`) |
+| Arquitetura | `arm64` |
+| Versão | `5.15` (GKI, `LOCALVERSION="-android13-8"`) |
+| Toolchain | Clang `r547379` |
+| Módulos externos | `kernel/xiaomi/sapphire-modules` (`securemsm-kernel`, `graphics-kernel`, `camera-kernel`, `audio-kernel`, `bt-kernel`) |
+| Integração | `TARGET_KERNEL_SOURCE` + `INLINE_KERNEL_BUILDING := true` no `BoardConfig.mk` da DT |
+
+Não há script de build próprio: a compilação é feita pelo build do LineageOS junto com a ROM (`m` / `brunch sapphire`).
+
+</details>
+
+<details>
+<summary><b>🧹 O que muda em relação à lineage-23.2</b></summary>
+
+A `Kernel-OSS` **não contém** os diretórios/elementos abaixo, presentes na `lineage-23.2`:
+
+- `KernelSU-Next/`
+- `SuSFS`
+- `Baseband-guard`
+- os commits `3e59a76` (adiciona KernelSU-Next/SuSFS/Baseband-guard) e `6aa7786` (suporte UAPI 5/6)
+
+Ela também não traz os demais commits próprios do fork WF (SSG scheduler, Droidspaces, memory/suspend tweaks etc.). Se você quiser **só remover o root e manter o resto**, o caminho é reverter esses dois commits sobre a `lineage-23.2`, não copiar a branch do saroj.
+
+</details>
+
+<details>
+<summary><b>📥 Como usar localmente</b></summary>
+
+```bash
+git clone https://github.com/WF-DT-Sapphire/kernel_xiaomi_sapphire.git kernel/xiaomi/sapphire
+git -C kernel/xiaomi/sapphire checkout Kernel-OSS
+```
+
+Ou, no manifest da ROM, troque apenas a `revision` do projeto do kernel para `Kernel-OSS` e sincronize de novo.
+
+</details>
+
+<details>
+<summary><b>📄 Documentação original da AOSP (regras de patch)</b></summary>
+
 # How do I submit patches to Android Common Kernels
 
 1. BEST: Make all of your changes to upstream Linux. If appropriate, backport to the stable releases.
@@ -148,3 +233,4 @@ a maintainer tree)
     - tag the patch subject with `ANDROID:`
     - add a `Bug:` tag with the Android bug (required for android-specific features)
 
+</details>
