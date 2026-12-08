@@ -5246,12 +5246,10 @@ int smblib_set_prop_pd_active(struct smb_charger *chg,
 	if (!chg->pd) {
 		chg->pd = devm_usbpd_get_by_phandle(chg->dev,
 						"qcom,usbpd-phandle");
-		pr_err("1:chg->pd=%x\n", chg->pd);
-		if (IS_ERR_OR_NULL(chg->pd))
-			pr_err("Failed to get pd handle %ld\n",
-				PTR_ERR(chg->pd));
+		if (IS_ERR(chg->pd))
+			dev_dbg(chg->dev, "Optional USB PD handle unavailable: %pe\n",
+				chg->pd);
 	}
-	pr_err("2:chg->pd=%x\n", chg->pd);
 
 	update_sw_icl_max(chg, apsd->val);
 
