@@ -6650,7 +6650,6 @@ err_host_start:
 	if (mdwc->wcd_usbss)
 		wcd_usbss_switch_update(WCD_USBSS_USB,
 					WCD_USBSS_CABLE_DISCONNECT);
-	vbus_regulator_toggle(mdwc, false);
 	pm_runtime_put_sync(mdwc->dev);
 	return ret;
 }
