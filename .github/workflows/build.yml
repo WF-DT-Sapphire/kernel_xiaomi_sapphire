@@ -45,29 +45,40 @@ jobs:
           grep -E 'CONFIG_KSU|CONFIG_KSU_SUSFS' out/.config | head -n 25
           make -j"$(nproc)" O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 KCFLAGS="$flags" Image
           ls -lh out/arch/arm64/boot/Image
-      - name: Publicar Image
-        uses: actions/upload-artifact@v4
+      - name: Empacotar AnyKernel3 (flashavel no OrangeFox)
+        run: |
+          set -euo pipefail
+          SHA="$(git rev-parse --short=9 HEAD)"
+          NAME="kernel-sapphire-$(date -u +%Y%m%d)-${SHA}"
+          ZIP="${NAME}.zip"
+          git clone -q --depth 1 https://github.com/osm0sis/AnyKernel3 ak3
+          cp anykernel.sh ak3/anykernel.sh
+          cp out/arch/arm64/boot/Image ak3/Image
+          rm -rf ak3/.git* ak3/README.md
+          (cd ak3 && zip -r9 "$GITHUB_WORKSPACE/$ZIP" .)
+          sha256sum "$ZIP" > SHA256SUMS.txt
+          echo "NAME=$NAME" >> "$GITHUB_ENV"
+          echo "ZIP=$ZIP" >> "$GITHUB_ENV"
+          ls -lh "$ZIP" SHA256SUMS.txt
+      - uses: actions/upload-artifact@v4
         with:
-          name: kernel-sapphire-asis
-          path: out/arch/arm64/boot/Image
-          retention-days: 7
-
+          name: ${{ env.NAME }}
+          path: |
+            ${{ env.ZIP }}
+            SHA256SUMS.txt
+          retention-days: 14
       - name: Publicar release
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          SHA="$(git rev-parse --short=9 HEAD)"
-          TAG="kernel-sapphire-$(date -u +%Y%m%d)-${SHA}"
-          ZIP="kernel-sapphire-${TAG#kernel-sapphire-}.zip"
-          (cd out/arch/arm64/boot && zip -r9 "$GITHUB_WORKSPACE/$ZIP" Image)
-          sha256sum "$ZIP" > SHA256SUMS.txt
-          NOTES="Kernel sapphire (build as-is, gki_defconfig + vendor/sapphire_defconfig) - run ${GITHUB_RUN_ID}.
+          TAG="${{ env.NAME }}"
+          NOTES="Kernel sapphire flashavel via OrangeFox (AnyKernel3), build as-is (gki_defconfig + vendor/sapphire_defconfig) - run ${GITHUB_RUN_ID}.
           Inclui KernelSU-Next v3.5.0 (33808, UAPI 7) + SuSFS.
-          Conteudo: ${ZIP} (Image), SHA256SUMS.txt."
+          Conteudo: ${{ env.ZIP }} (Image), SHA256SUMS.txt."
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            gh release upload "$TAG" "$ZIP" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
+            gh release upload "$TAG" "${{ env.ZIP }}" SHA256SUMS.txt --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" "$ZIP" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" \
-              --title "Kernel sapphire - $(date -u +%Y-%m-%d) (${SHA})" --notes "$NOTES"
+            gh release create "$TAG" "${{ env.ZIP }}" SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" \
+              --title "Kernel sapphire - $(date -u +%Y-%m-%d) ($(git rev-parse --short=9 HEAD))" --notes "$NOTES"
           fi
