@@ -1,8 +1,8 @@
-name: Build kernel as-is (sapphire)
+name: Build kernel (sapphire)
 
 on:
   push:
-    branches: [ci-build-asis]
+    branches: [kernel-build-ci]
   workflow_dispatch:
 
 permissions:
