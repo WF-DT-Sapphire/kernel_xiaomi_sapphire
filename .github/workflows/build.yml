@@ -11,6 +11,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: kernel-build-ci
+  cancel-in-progress: true
+
 jobs:
   build:
     runs-on: ubuntu-24.04
