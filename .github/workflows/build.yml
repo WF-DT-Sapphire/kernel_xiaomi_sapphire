@@ -1,0 +1,46 @@
+name: Build kernel as-is (sapphire)
+
+on:
+  push:
+    branches: [ci-build-asis]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - name: Instalar dependências
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bc bison flex libssl-dev libelf-dev dwarves cpio zip git curl python3
+      - name: Baixar clang
+        run: |
+          base=https://android.googlesource.com/platform/prebuilts/clang/host/linux-x86/+archive
+          mkdir -p "$HOME/clang"
+          for ref in main mirror-goog-main-llvm-toolchain-source android16-qpr1-release android16-qpr2-release; do
+            curl -fsSL "$base/refs/heads/$ref/clang-r547379.tar.gz" -o clang.tar.gz && break
+          done
+          tar -xzf clang.tar.gz -C "$HOME/clang" && rm clang.tar.gz
+          "$HOME/clang/bin/clang" --version
+      - name: Compilar (gki_defconfig + vendor/sapphire_defconfig)
+        run: |
+          set -euxo pipefail
+          export PATH="$HOME/clang/bin:$PATH"
+          flags="-D__ANDROID_COMMON_KERNEL__ -Wno-error=strict-prototypes -Wno-error=implicit-int -Wno-error=enum-conversion -Wno-error=shift-count-overflow -Wno-error=constant-conversion"
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 gki_defconfig
+          scripts/kconfig/merge_config.sh -m -O out out/.config arch/arm64/configs/vendor/sapphire_defconfig
+          make O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 olddefconfig
+          grep -E 'CONFIG_KSU|CONFIG_KSU_SUSFS' out/.config | head -n 25
+          make -j"$(nproc)" O=out ARCH=arm64 LLVM=1 LLVM_IAS=1 KCFLAGS="$flags" Image
+          ls -lh out/arch/arm64/boot/Image
+      - name: Publicar Image
+        uses: actions/upload-artifact@v4
+        with:
+          name: kernel-sapphire-asis
+          path: out/arch/arm64/boot/Image
+          retention-days: 7
